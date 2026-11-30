@@ -42,6 +42,16 @@ Employee turnover imposes massive financial penalties on enterprise organization
 ---
 
 ## 6. Data Architecture
+
+```mermaid
+flowchart LR
+    A["IBM HR Raw CSV\n(1,470 rows)"] --> B["process_hr_data.py\n(Drop Constants + Brackets)"]
+    B --> C["HR_Data_cleaned.csv\n(30 Attributes)"]
+    C --> D["SQL/hr_analytics_queries.sql\n(Department, Role, OverTime)"]
+    C --> E["HR Analytics Dashboard.pbix\n(4-Page Power BI Report)"]
+    F["generate_hr_bg.py\n(1920x1080 Canvas)"] --> E
+```
+
 The data model centers on the primary analytical fact table `HR_Data_cleaned`:
 * **Demographic Dimensions:** Age Bracket, Gender, Marital Status, Education Field.
 * **Operational Dimensions:** Department, Job Role, Business Travel, OverTime.
@@ -83,6 +93,21 @@ The dashboard [HR Analytics Dashboard.pbix](HR%20Analytics%20Dashboard.pbix) pro
 2. **Attrition Dashboard:** Departmental and role-level attrition rates, turnover counts, and gender breakdowns.
 3. **Salary Analysis:** Income distribution across job roles, salary bands, and compensation disparity vs attrition.
 4. **Employee Insights:** Overtime impact, work-life balance scores, and tenure risk curves.
+
+```text
++-------------------------------------------------------------------------+
+| HR WORKFORCE & ATTRITION DASHBOARD            [Department] [Role] [Band]|
++------------+------------------------------------------------------------+
+|  Pages     |  [Headcount: 1,470]  [Attrition: 237 (16.1%)]  [Avg: $6.5k]|
+|  --------  +------------------------------------------------------------+
+|  Workforce |  Attrition by Job Role (Bar)    |  OverTime Impact (Donut) |
+|  Attrition |  [||||||||||||||] Sales Rep     |  Yes: 30.5%  | No: 10.4% |
+|  Salary    |  [|||||||||     ] Lab Tech      |  ------------------------|
+|  Insights  |  [|||||         ] R&D           |  Salary Band Cliff       |
+|            +------------------------------------------------------------+
+|  [Theme]   |  Tenure Vulnerability: 0-1 yrs vs 2-5 yrs vs 6-10 yrs      |
++------------+------------------------------------------------------------+
+```
 
 ---
 
@@ -149,8 +174,8 @@ HR Analytics Dashboard/
 ## 16. Installation Instructions
 ```bash
 # Clone the repository
-git clone https://github.com/VIKRAM-1318/Data-Analyst-Portfolio.git
-cd "Data-Analyst-Portfolio/HR Analytics Dashboard"
+git clone https://github.com/VIKRAM-1318/HR-Analytics-Employee-Attrition.git
+cd HR-Analytics-Employee-Attrition
 
 # Install Python dependencies
 pip install -r requirements.txt
@@ -158,13 +183,17 @@ pip install -r requirements.txt
 
 ---
 
-## 17. Execution Instructions
+## 17. Execution & Testing Instructions
 ```bash
-# Execute data cleaning pipeline:
+# Execute data cleaning pipeline
 python process_hr_data.py
 
-# Regenerate neon background:
+# Regenerate dark-mode canvas background
 python generate_hr_bg.py
+
+# Run syntax check and unit tests
+python -m py_compile process_hr_data.py generate_hr_bg.py tests/test_hr_analytics.py
+python -m pytest -v
 ```
 
 ---
