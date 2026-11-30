@@ -40,6 +40,11 @@ CREATE TABLE hr_employee_attrition (
     Salary_Band VARCHAR(20)                -- 'Low', 'Medium', 'High'
 );
 
+CREATE INDEX idx_hr_department ON hr_employee_attrition(Department);
+CREATE INDEX idx_hr_job_role ON hr_employee_attrition(JobRole);
+CREATE INDEX idx_hr_attrition ON hr_employee_attrition(Attrition);
+CREATE INDEX idx_hr_salary_band ON hr_employee_attrition(Salary_Band);
+
 -- ------------------------------------------------------------------------------
 -- 2. EXECUTIVE WORKFORCE & ATTRITION KPIS
 -- ------------------------------------------------------------------------------
@@ -49,7 +54,7 @@ SELECT
     COUNT(*) AS total_employees,
     SUM(CASE WHEN Attrition = 'No' THEN 1 ELSE 0 END) AS active_employees,
     SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS attrition_count,
-    ROUND(SUM(CASE WHEN Attrition = 'Yes' THEN 1.0 ELSE 0.0 END) * 100.0 / COUNT(*), 2) AS attrition_rate_pct,
+    ROUND(SUM(CASE WHEN Attrition = 'Yes' THEN 1.0 ELSE 0.0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS attrition_rate_pct,
     ROUND(AVG(MonthlyIncome), 2) AS avg_monthly_income_usd,
     ROUND(AVG(Age), 1) AS avg_workforce_age,
     ROUND(AVG(YearsAtCompany), 1) AS avg_tenure_years
@@ -64,7 +69,7 @@ SELECT
     Department,
     COUNT(*) AS total_headcount,
     SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS department_attrition,
-    ROUND(SUM(CASE WHEN Attrition = 'Yes' THEN 1.0 ELSE 0.0 END) * 100.0 / COUNT(*), 2) AS attrition_rate_pct,
+    ROUND(SUM(CASE WHEN Attrition = 'Yes' THEN 1.0 ELSE 0.0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS attrition_rate_pct,
     ROUND(AVG(MonthlyIncome), 2) AS avg_department_salary_usd
 FROM hr_employee_attrition
 GROUP BY Department
@@ -76,7 +81,7 @@ SELECT
     MaritalStatus,
     COUNT(*) AS headcount,
     SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS attrition_count,
-    ROUND(SUM(CASE WHEN Attrition = 'Yes' THEN 1.0 ELSE 0.0 END) * 100.0 / COUNT(*), 2) AS attrition_rate_pct
+    ROUND(SUM(CASE WHEN Attrition = 'Yes' THEN 1.0 ELSE 0.0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS attrition_rate_pct
 FROM hr_employee_attrition
 GROUP BY Gender, MaritalStatus
 ORDER BY Gender, attrition_rate_pct DESC;
@@ -86,7 +91,7 @@ SELECT
     Age_Bracket,
     COUNT(*) AS total_employees,
     SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS attrition_count,
-    ROUND(SUM(CASE WHEN Attrition = 'Yes' THEN 1.0 ELSE 0.0 END) * 100.0 / COUNT(*), 2) AS attrition_rate_pct
+    ROUND(SUM(CASE WHEN Attrition = 'Yes' THEN 1.0 ELSE 0.0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS attrition_rate_pct
 FROM hr_employee_attrition
 GROUP BY Age_Bracket
 ORDER BY Age_Bracket ASC;
@@ -100,7 +105,7 @@ SELECT
     JobRole,
     COUNT(*) AS total_role_headcount,
     SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS role_attrition_count,
-    ROUND(SUM(CASE WHEN Attrition = 'Yes' THEN 1.0 ELSE 0.0 END) * 100.0 / COUNT(*), 2) AS role_attrition_rate_pct,
+    ROUND(SUM(CASE WHEN Attrition = 'Yes' THEN 1.0 ELSE 0.0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS role_attrition_rate_pct,
     ROUND(AVG(MonthlyIncome), 2) AS avg_role_income_usd
 FROM hr_employee_attrition
 GROUP BY JobRole
@@ -111,7 +116,7 @@ SELECT
     Salary_Band,
     COUNT(*) AS employees_in_band,
     SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS attrition_count,
-    ROUND(SUM(CASE WHEN Attrition = 'Yes' THEN 1.0 ELSE 0.0 END) * 100.0 / COUNT(*), 2) AS attrition_rate_pct,
+    ROUND(SUM(CASE WHEN Attrition = 'Yes' THEN 1.0 ELSE 0.0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS attrition_rate_pct,
     ROUND(AVG(MonthlyIncome), 2) AS avg_band_income_usd
 FROM hr_employee_attrition
 GROUP BY Salary_Band
@@ -126,7 +131,7 @@ SELECT
     OverTime,
     COUNT(*) AS employee_count,
     SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS attrition_count,
-    ROUND(SUM(CASE WHEN Attrition = 'Yes' THEN 1.0 ELSE 0.0 END) * 100.0 / COUNT(*), 2) AS attrition_rate_pct
+    ROUND(SUM(CASE WHEN Attrition = 'Yes' THEN 1.0 ELSE 0.0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS attrition_rate_pct
 FROM hr_employee_attrition
 GROUP BY OverTime;
 
@@ -135,7 +140,7 @@ SELECT
     JobSatisfaction,
     WorkLifeBalance,
     COUNT(*) AS employee_count,
-    ROUND(SUM(CASE WHEN Attrition = 'Yes' THEN 1.0 ELSE 0.0 END) * 100.0 / COUNT(*), 2) AS attrition_rate_pct
+    ROUND(SUM(CASE WHEN Attrition = 'Yes' THEN 1.0 ELSE 0.0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS attrition_rate_pct
 FROM hr_employee_attrition
 GROUP BY JobSatisfaction, WorkLifeBalance
 ORDER BY JobSatisfaction ASC, WorkLifeBalance ASC;
@@ -150,7 +155,7 @@ SELECT
     END AS tenure_tier,
     COUNT(*) AS total_employees,
     SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS attrition_count,
-    ROUND(SUM(CASE WHEN Attrition = 'Yes' THEN 1.0 ELSE 0.0 END) * 100.0 / COUNT(*), 2) AS attrition_rate_pct
+    ROUND(SUM(CASE WHEN Attrition = 'Yes' THEN 1.0 ELSE 0.0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS attrition_rate_pct
 FROM hr_employee_attrition
 GROUP BY 
     CASE 
